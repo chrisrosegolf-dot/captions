@@ -315,6 +315,12 @@ li{margin-bottom:7px}
     <div class="swatches" id="accentStrip"></div>
   </div>
 
+  <div class="group span2">
+    <p class="glabel mono">Text on the block &middot; layout B only</p>
+    <div class="segmented" id="blockFgStrip"></div>
+    <p class="hint">Auto picks whichever of navy or white holds up better on the accent colour. Override it if you want the other one &mdash; white on orange is the softer, warmer look; navy is the punchier one.</p>
+  </div>
+
   <p class="warn" id="pairWarn" hidden></p>
 
   <div class="group span2">
@@ -548,19 +554,41 @@ li{margin-bottom:7px}
   }
 
   var state = {
-    body:   '#F3F3F3',
-    accent: '#F05B3E',
-    back:   'fairway',
-    font:   'hn',
-    italic: false,
-    kicker: 'Build phase'
+    body:    '#F3F3F3',
+    accent:  '#F05B3E',
+    back:    'fairway',
+    font:    'hn',
+    italic:  false,
+    blockFg: 'auto',
+    kicker:  'Build phase'
   };
 
-  // Text sitting on a filled block needs to contrast with it.
+  var BLOCK_FGS = [
+    { key:'auto',    label:'Auto' },
+    { key:'#0A2852', label:'Navy' },
+    { key:'#F3F3F3', label:'White' }
+  ];
+
+  // Text sitting on a filled block needs to contrast with it. Auto picks the
+  // safer of navy and off-white; the picker can override that either way.
   function blockText(hex){
+    if(state.blockFg !== 'auto') return state.blockFg;
     var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
     var lum = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
     return lum > 0.45 ? '#0A2852' : '#F3F3F3';
+  }
+
+  // Proper WCAG contrast, so the page can tell you when an override is unreadable.
+  function relLum(hex){
+    var c = [1,3,5].map(function(i){
+      var v = parseInt(hex.slice(i, i+2), 16) / 255;
+      return v <= 0.03928 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4);
+    });
+    return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+  }
+  function contrast(a, b){
+    var la = relLum(a), lb = relLum(b);
+    return (Math.max(la,lb) + 0.05) / (Math.min(la,lb) + 0.05);
   }
 
   function swatch(hex){
@@ -632,13 +660,21 @@ li{margin-bottom:7px}
     board.dataset.back = state.back;
 
     var warn = document.getElementById('pairWarn');
+    var fg = blockText(state.accent);
     var bad = pairBanned(state.body, state.accent);
-    var blockBad = pairBanned(state.accent, blockText(state.accent));
-    if(bad || blockBad){
+    var blockBad = pairBanned(state.accent, fg);
+    // 3:1 is the WCAG floor for large text, and these headlines are enormous.
+    var thin = state.blockFg !== 'auto' && contrast(state.accent, fg) < 3;
+
+    if(bad || blockBad || thin){
       warn.hidden = false;
       warn.textContent = bad
         ? 'Orange and grey together is the one pairing the G60 brand book marks with an X, in both directions. Swap one of them — off-white or navy against orange is the combination the book actually asks for.'
-        : 'The text the block picks for itself clashes with the accent colour. Try navy or off-white as the accent instead.';
+        : blockBad
+        ? 'Orange and grey on the block is the pairing the brand book rules out. Switch the block text back to Auto, or change the accent.'
+        : 'That block text only reaches ' + contrast(state.accent, fg).toFixed(1) +
+          ':1 against the block, under the 3:1 minimum even for type this big. It will be hard to read on a phone. Auto would pick ' +
+          (relLum(state.accent) > 0.18 ? 'navy' : 'white') + ' here.';
     } else {
       warn.hidden = true;
     }
@@ -737,6 +773,23 @@ li{margin-bottom:7px}
   buildSwatches(document.getElementById('bodyStrip'), 'body');
   buildSwatches(document.getElementById('accentStrip'), 'accent');
 
+  var blockFgStrip = document.getElementById('blockFgStrip');
+  BLOCK_FGS.forEach(function(o){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seg';
+    b.textContent = o.label;
+    b.setAttribute('aria-pressed', String(state.blockFg === o.key));
+    b.addEventListener('click', function(){
+      state.blockFg = o.key;
+      blockFgStrip.querySelectorAll('.seg').forEach(function(other){
+        other.setAttribute('aria-pressed', String(other === b));
+      });
+      applyColours(); save();
+    });
+    blockFgStrip.appendChild(b);
+  });
+
   var fontStrip = document.getElementById('fontStrip');
   FONTS.forEach(function(f){
     var b = document.createElement('button');
@@ -791,7 +844,10 @@ li{margin-bottom:7px}
   var italBtn = document.getElementById('italBtn');
   italBtn.addEventListener('click', function(){
     state.italic = italBtn.getAttribute('aria-pressed') !== 'true';
-    italBtn.setAttribute('aria-pressed', String(state.italic));
+    blockFgStrip.querySelectorAll('.seg').forEach(function(b, i){
+    b.setAttribute('aria-pressed', String(BLOCK_FGS[i].key === state.blockFg));
+  });
+  italBtn.setAttribute('aria-pressed', String(state.italic));
     applyFont(); save();
   });
 
@@ -1121,6 +1177,7 @@ li{margin-bottom:7px}
     if(data.back) state.back = data.back;
     if(data.font) state.font = data.font;
     if(typeof data.italic === 'boolean') state.italic = data.italic;
+    if(data.blockFg) state.blockFg = data.blockFg;
     if(data.kicker) state.kicker = data.kicker;
     if(typeof data.headline === 'string' && data.headline) input.value = data.headline;
     if(Array.isArray(data.recent)) recent = data.recent;
@@ -1131,7 +1188,7 @@ li{margin-bottom:7px}
       localStorage.setItem(KEY, JSON.stringify({
         body: state.body, accent: state.accent, back: state.back,
         font: state.font, italic: state.italic,
-        kicker: state.kicker, headline: input.value, recent: recent
+        blockFg: state.blockFg, kicker: state.kicker, headline: input.value, recent: recent
       }));
     } catch(e){ /* storage off, the page still works */ }
   }
