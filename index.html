@@ -181,6 +181,31 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 }
 .a .hl{color:var(--cap-accent)}
 
+/* E stacked, smaller: same face as A, sized so two words sit on one line */
+.e .cap{top:calc(300 * var(--u)); width:calc(900 * var(--u))}
+.e .line{
+  font-size:calc(var(--s) * 104 * var(--u)); line-height:.94;
+  letter-spacing:-.026em; text-transform:uppercase; color:var(--cap-body);
+  text-shadow:0 calc(3 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45);
+}
+.e .hl{color:var(--cap-accent)}
+
+/* F brand book headline: the G60 guideline face, black condensed italic, all
+   caps, tracking -26. Fixed, so it ignores the font picker and the italic toggle. */
+.f .cap{top:calc(300 * var(--u)); width:calc(800 * var(--u))}
+.f .line{
+  font-family:var(--f-font); font-weight:900; font-style:italic;
+  font-size:calc(var(--f-s) * 132 * var(--u)); line-height:.92;
+  letter-spacing:-.026em; text-transform:uppercase; color:var(--cap-body);
+  text-shadow:0 calc(3 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.45);
+}
+.f .hl{color:var(--cap-accent)}
+
+/* caps off: A, B, D, E and F render the line as typed. C is sentence case by design. */
+.board[data-caps="off"] .a .line, .board[data-caps="off"] .b .line,
+.board[data-caps="off"] .d .line, .board[data-caps="off"] .e .line,
+.board[data-caps="off"] .f .line{text-transform:none}
+
 /* B highlight block */
 .b .cap{top:calc(310 * var(--u)); width:calc(800 * var(--u))}
 .b .line{
@@ -227,6 +252,10 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   letter-spacing:-.032em; text-transform:uppercase; color:var(--cap-accent);
 }
 .d .hl{color:var(--cap-body)}
+
+/* centred: the text box sits in the middle of the frame and every line centres inside it */
+.board[data-align="centre"] .cap{left:50%; transform:translateX(-50%); text-align:center}
+.board[data-align="centre"] .c .arrows{justify-content:center}
 
 /* ---------- export and specs ---------- */
 .acts{display:flex; align-items:center; gap:11px; flex-wrap:wrap}
@@ -279,7 +308,7 @@ li{margin-bottom:7px}
     Chris Rose Golf &middot; G60 &middot; reels and shorts
   </p>
   <h1>G60 caption system.</h1>
-  <p class="lede">Type a line, choose a layout and a colour, then download it as a transparent 1080 &times; 1920 PNG and drop it over the clip. Four layouts and the G60 palette, set in Helvetica Neue to match the website. Alternative fonts are loaded too if you want to compare &mdash; switch and every frame updates at once. Each frame is a true 1080 &times; 1920 canvas, so the numbers on the cards are the literal pixel values if you would rather build the text layer by hand.</p>
+  <p class="lede">Type a line, choose a layout and a colour, then download it as a transparent 1080 &times; 1920 PNG and drop it over the clip. Six layouts and the G60 palette, set in Helvetica Neue to match the website. Alternative fonts are loaded too if you want to compare &mdash; switch and every frame updates at once. Each frame is a true 1080 &times; 1920 canvas, so the numbers on the cards are the literal pixel values if you would rather build the text layer by hand.</p>
 </header>
 
 <div class="controls">
@@ -294,9 +323,12 @@ li{margin-bottom:7px}
     <p class="glabel mono">Backdrop &middot; for checking contrast only</p>
     <div class="segmented" id="backStrip"></div>
     <div class="segmented" style="margin-top:4px">
+      <button class="tog" id="capsBtn" type="button" aria-pressed="true">Caps</button>
+      <button class="tog" id="centreBtn" type="button" aria-pressed="false">Centre</button>
       <button class="tog" id="safeBtn" type="button" aria-pressed="false">Safe zones</button>
       <button class="tog" id="italBtn" type="button" aria-pressed="true">Italic</button>
     </div>
+    <p class="hint">Centre puts every line in the middle of the frame, for a headline with a second line underneath. Caps off renders the line exactly as you typed it. The brand book headline (F) is all caps, so leave Caps on for it. Chevron (C) stays sentence case either way.</p>
   </div>
 
   <div class="group span2">
@@ -354,7 +386,7 @@ li{margin-bottom:7px}
       <div class="row"><span class="k">Type</span><span class="v" data-type></span></div>
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.92 &middot; tracking &minus;2.6%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
-      <div class="row"><span class="k">Position</span><span class="v">x 72 &middot; y 300 &middot; box 760 wide</span></div>
+      <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 300 &middot; box 760 wide</span></div>
       <div class="row"><span class="k">Shadow</span><span class="v">Black 45%, blur 24, y offset 3</span></div>
     </div>
     <p class="note">The default. Text colour carries the sentence and the accent colour marks one word. Start here unless you have a reason not to.</p>
@@ -378,7 +410,7 @@ li{margin-bottom:7px}
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 1.20 &middot; tracking &minus;2.2%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Block</span><span class="v" data-block></span></div>
-      <div class="row"><span class="k">Position</span><span class="v">x 72 &middot; y 310 &middot; box 800 wide</span></div>
+      <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 310 &middot; box 800 wide</span></div>
     </div>
     <p class="note">The loudest option. The accent word sits in a solid block, so it holds up over busy footage where plain type would get lost. The block is upright even when the type is italic, so the last letter gets extra room on the right.</p>
   </article>
@@ -405,7 +437,7 @@ li{margin-bottom:7px}
       <div class="row"><span class="k">Kicker</span><span class="v">Work Sans 600, 30 px, tracking +20%</span></div>
       <div class="row"><span class="k">Type</span><span class="v" data-type></span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
-      <div class="row"><span class="k">Position</span><span class="v">x 72 &middot; y 292 &middot; box 740 wide</span></div>
+      <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 292 &middot; box 740 wide</span></div>
     </div>
     <p class="note">The G60 arrow device up top, then a phase or topic label, then the line in sentence case. Quieter and more instructional &mdash; suits teaching content and carousels more than a scroll-stopper. The kicker is editable in place.</p>
   </article>
@@ -429,9 +461,55 @@ li{margin-bottom:7px}
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.90 &middot; tracking &minus;3.2%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Scrim</span><span class="v">#0A2852 70% to 0%, top 1020 px</span></div>
-      <div class="row"><span class="k">Position</span><span class="v">x 72 &middot; y 280 &middot; box 820 wide</span></div>
+      <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 280 &middot; box 820 wide</span></div>
     </div>
     <p class="note">Biggest, and the colours swap: the whole line takes the accent and the marked word drops back to the text colour. The navy scrim guarantees legibility on any footage.</p>
+  </article>
+
+  <article class="opt e">
+    <div class="tag"><span class="n mono">E</span><span class="t">Stacked, smaller</span></div>
+    <div class="frame">
+      <div class="stage">
+        <div class="back"></div><div class="grain"></div><div class="vig"></div>
+        <div class="cap"><div class="line" data-text></div></div>
+        <div class="safe"><div class="band top"></div><div class="band bot"></div><div class="side l"></div><div class="side r"></div></div>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="dl" type="button">Download PNG</button>
+      <span class="dim mono">1080 &times; 1920 &middot; transparent</span>
+    </div>
+    <div class="spec">
+      <div class="row"><span class="k">Type</span><span class="v" data-type></span></div>
+      <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.94 &middot; tracking &minus;2.6%</span></div>
+      <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
+      <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 300 &middot; box 900 wide</span></div>
+      <div class="row"><span class="k">Shadow</span><span class="v">Black 45%, blur 22, y offset 3</span></div>
+    </div>
+    <p class="note">Layout A with the type taken down and the box opened up, so two words fit on a line without a forced break. Use it when A keeps splitting a phrase you want kept together.</p>
+  </article>
+
+  <article class="opt f">
+    <div class="tag"><span class="n mono">F</span><span class="t">Brand book headline</span></div>
+    <div class="frame">
+      <div class="stage">
+        <div class="back"></div><div class="grain"></div><div class="vig"></div>
+        <div class="cap"><div class="line" data-text></div></div>
+        <div class="safe"><div class="band top"></div><div class="band bot"></div><div class="side l"></div><div class="side r"></div></div>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="dl" type="button">Download PNG</button>
+      <span class="dim mono">1080 &times; 1920 &middot; transparent</span>
+    </div>
+    <div class="spec">
+      <div class="row"><span class="k">Type</span><span class="v" data-type></span></div>
+      <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.92 &middot; tracking &minus;2.6%</span></div>
+      <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
+      <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 300 &middot; box 800 wide</span></div>
+      <div class="row"><span class="k">Shadow</span><span class="v">Black 45%, blur 24, y offset 3</span></div>
+    </div>
+    <p class="note" id="brandNote"></p>
   </article>
 
 </div>
@@ -560,8 +638,21 @@ li{margin-bottom:7px}
     font:    'hn',
     italic:  false,
     blockFg: 'auto',
+    caps:    true,
+    align:   'left',
     kicker:  'Build phase'
   };
+
+  // Layout F is fixed to the brand book face: DIN where it is loaded, and the
+  // fallback the book names, Barlow Condensed, where it is not.
+  var BRAND = FONTS.filter(function(f){ return f.key === 'din'; })[0] || fontByKey('barlow');
+  root.style.setProperty('--f-font', BRAND.css);
+  root.style.setProperty('--f-s', String(BRAND.scale));
+  document.getElementById('brandNote').textContent =
+    'The headline style from the G60 brand book: ' +
+    (BRAND.key === 'din' ? 'DIN Next Condensed' : 'Barlow Condensed, the fallback the book names for DIN Next Condensed') +
+    ', black italic, all caps, tracking −26. It stays in that face whatever the font picker and the Italic toggle say. ' +
+    'Use it when the caption should match the logo and the brand book. Leave the asterisks out for a single-colour line.';
 
   var BLOCK_FGS = [
     { key:'auto',    label:'Auto' },
@@ -607,7 +698,7 @@ li{margin-bottom:7px}
   }
   function cased(raw, mode){
     if(mode === 'sentence') return sentenceCase(raw.toLowerCase());
-    if(mode === 'upper') return raw.toUpperCase();
+    if(mode === 'upper') return state.caps ? raw.toUpperCase() : raw;
     return raw;
   }
   function runs(text){
@@ -632,14 +723,15 @@ li{margin-bottom:7px}
     root.style.setProperty('--s', String(f.scale));
     document.getElementById('fontNote').textContent = f.note;
 
-    var sizes = { a:132, b:122, c:108, d:140 };
+    var sizes = { a:132, b:122, c:108, d:140, e:104, f:132 };
     document.querySelectorAll('[data-type]').forEach(function(el){
       var cls = el.closest('.opt').classList;
-      var letter = ['a','b','c','d'].filter(function(l){ return cls.contains(l); })[0];
-      var px = Math.round(sizes[letter] * f.scale);
-      el.textContent = f.label + ' ' + f.weight + ', ' + px + ' px, ' +
-                       (state.italic ? 'italic, ' : '') +
-                       (letter === 'c' ? 'sentence case' : 'uppercase');
+      var letter = ['a','b','c','d','e','f'].filter(function(l){ return cls.contains(l); })[0];
+      var face = letter === 'f' ? BRAND : f;
+      var px = Math.round(sizes[letter] * face.scale);
+      el.textContent = face.label + ' ' + face.weight + ', ' + px + ' px, ' +
+                       (letter === 'f' || state.italic ? 'italic, ' : '') +
+                       (letter === 'c' ? 'sentence case' : (state.caps ? 'uppercase' : 'as typed'));
     });
 
     document.querySelectorAll('[data-block]').forEach(function(el){
@@ -658,6 +750,11 @@ li{margin-bottom:7px}
     root.style.setProperty('--cap-accent', state.accent);
     root.style.setProperty('--cap-block-fg', blockText(state.accent));
     board.dataset.back = state.back;
+    board.dataset.caps = state.caps ? 'on' : 'off';
+    board.dataset.align = state.align;
+    document.querySelectorAll('[data-x]').forEach(function(el){
+      el.textContent = state.align === 'centre' ? 'centred' : 'x 72';
+    });
 
     var warn = document.getElementById('pairWarn');
     var fg = blockText(state.accent);
@@ -834,6 +931,20 @@ li{margin-bottom:7px}
     backStrip.appendChild(b);
   });
 
+  var capsBtn = document.getElementById('capsBtn');
+  capsBtn.addEventListener('click', function(){
+    state.caps = capsBtn.getAttribute('aria-pressed') !== 'true';
+    capsBtn.setAttribute('aria-pressed', String(state.caps));
+    applyFont(); applyColours(); render(); save();
+  });
+
+  var centreBtn = document.getElementById('centreBtn');
+  centreBtn.addEventListener('click', function(){
+    state.align = state.align === 'centre' ? 'left' : 'centre';
+    centreBtn.setAttribute('aria-pressed', String(state.align === 'centre'));
+    applyColours(); save();
+  });
+
   var safeBtn = document.getElementById('safeBtn');
   safeBtn.addEventListener('click', function(){
     var on = safeBtn.getAttribute('aria-pressed') !== 'true';
@@ -883,6 +994,14 @@ li{margin-bottom:7px}
       case:'upper', size:140, tracking:-0.032, lh:0.90,
       x:72, y:280, w:820, invert:true,
       scrim:{ h:1020, from:'rgba(10,40,82,0.70)', mid:'rgba(10,40,82,0.38)' }
+    },
+    e: {
+      case:'upper', size:104, tracking:-0.026, lh:0.94,
+      x:72, y:300, w:900, shadow:{ c:'rgba(0,0,0,0.45)', blur:22, dy:3 }
+    },
+    f: {
+      case:'upper', size:132, tracking:-0.026, lh:0.92, brand:true,
+      x:72, y:300, w:800, shadow:{ c:'rgba(0,0,0,0.45)', blur:24, dy:3 }
     }
   };
 
@@ -945,11 +1064,14 @@ li{margin-bottom:7px}
     ctx.clearRect(0, 0, 1080, 1920);
     ctx.textBaseline = 'alphabetic';
 
-    var f = fontByKey(state.font);
+    // Layout F is always the brand book face in italic, whatever the picker says.
+    var f = spec.brand ? BRAND : fontByKey(state.font);
+    var italic = spec.brand ? true : state.italic;
     var size = Math.round(spec.size * f.scale);
     // real italic goes through the font, faked italic goes through the matrix
-    var realItalic = state.italic && !f.synth;
-    var skew = (state.italic && f.synth) ? SKEW : 0;
+    var realItalic = italic && !f.synth;
+    var skew = (italic && f.synth) ? SKEW : 0;
+    var centred = state.align === 'centre';
 
     // Layout D swaps the two colours, and layout C keeps the accent for the chevrons only.
     var bodyCol   = spec.invert ? state.accent : state.body;
@@ -974,7 +1096,8 @@ li{margin-bottom:7px}
       setShadow(ctx, null);
       ctx.fillStyle = state.accent;
       for(var i=0;i<3;i++){
-        var ax = spec.x + i * (aw + spec.arrows.gap);
+        var ax0 = centred ? (1080 - (3 * aw + 2 * spec.arrows.gap)) / 2 : spec.x;
+        var ax = ax0 + i * (aw + spec.arrows.gap);
         ctx.beginPath();
         ctx.moveTo(ax, top);
         ctx.lineTo(ax + aw - pt, top);
@@ -998,7 +1121,9 @@ li{margin-bottom:7px}
       ctx.globalAlpha = k.alpha;
       ctx.fillStyle = bodyCol;
       setShadow(ctx, null);
-      ctx.fillText(state.kicker.toUpperCase(), spec.x, kBase);
+      var kText = state.kicker.toUpperCase();
+      var kx = centred ? (1080 - ctx.measureText(kText).width) / 2 : spec.x;
+      ctx.fillText(kText, kx, kBase);
       ctx.globalAlpha = 1;
       top += kBox + k.gap;
     }
@@ -1029,6 +1154,16 @@ li{margin-bottom:7px}
         placed.push({ tok: tok, x: x, w: w });
         x += w + (boxed ? padR : 0);
       });
+
+      // Centred: shift the whole line so its ink sits in the middle of the frame.
+      if(centred){
+        var endX = spec.x;
+        placed.forEach(function(p){
+          if(!p.tok.sp) endX = p.x + p.w + (padL && p.tok.a ? padR : 0);
+        });
+        var shift = (1080 - (endX - spec.x)) / 2 - spec.x;
+        placed.forEach(function(p){ p.x += shift; });
+      }
 
       if(spec.block){
         // The block stays upright even under italic type, same as the CSS.
@@ -1103,7 +1238,8 @@ li{margin-bottom:7px}
         if(!blob) return;
 
         var url = URL.createObjectURL(blob);
-        var name = 'g60-' + letter + '-' + state.font + '-' +
+        var name = 'g60-' + letter + (state.align === 'centre' ? '-centre' : '') + '-' +
+                   (letter === 'f' ? BRAND.key : state.font) + '-' +
                    nameOf(state.accent).toLowerCase() + '-' + slug(raw) + '.png';
 
         var a = document.createElement('a');
@@ -1130,7 +1266,7 @@ li{margin-bottom:7px}
 
   document.querySelectorAll('button.dl').forEach(function(btn){
     var article = btn.closest('.opt');
-    var letter = ['a','b','c','d'].filter(function(l){ return article.classList.contains(l); })[0];
+    var letter = ['a','b','c','d','e','f'].filter(function(l){ return article.classList.contains(l); })[0];
     btn.addEventListener('click', function(){ download(letter, btn); });
   });
 
@@ -1178,6 +1314,8 @@ li{margin-bottom:7px}
     if(data.font) state.font = data.font;
     if(typeof data.italic === 'boolean') state.italic = data.italic;
     if(data.blockFg) state.blockFg = data.blockFg;
+    if(typeof data.caps === 'boolean') state.caps = data.caps;
+    if(data.align === 'centre' || data.align === 'left') state.align = data.align;
     if(data.kicker) state.kicker = data.kicker;
     if(typeof data.headline === 'string' && data.headline) input.value = data.headline;
     if(Array.isArray(data.recent)) recent = data.recent;
@@ -1187,7 +1325,7 @@ li{margin-bottom:7px}
     try {
       localStorage.setItem(KEY, JSON.stringify({
         body: state.body, accent: state.accent, back: state.back,
-        font: state.font, italic: state.italic,
+        font: state.font, italic: state.italic, caps: state.caps, align: state.align,
         blockFg: state.blockFg, kicker: state.kicker, headline: input.value, recent: recent
       }));
     } catch(e){ /* storage off, the page still works */ }
@@ -1227,6 +1365,8 @@ li{margin-bottom:7px}
     b.setAttribute('aria-pressed', String(FONTS[i].key === state.font));
   });
   italBtn.setAttribute('aria-pressed', String(state.italic));
+  capsBtn.setAttribute('aria-pressed', String(state.caps));
+  centreBtn.setAttribute('aria-pressed', String(state.align === 'centre'));
   applyFont();
   applyColours();
   autoGrow();
