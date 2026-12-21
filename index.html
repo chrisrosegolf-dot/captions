@@ -114,6 +114,9 @@ button.preset{
 button.preset:hover{border-color:var(--accent); color:var(--accent)}
 button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .span2{grid-column:1 / -1}
+.sizer{display:flex; align-items:center; gap:12px}
+.sizer input[type="range"]{flex:1; min-width:0; accent-color:var(--accent); cursor:pointer}
+.sizer output{font-variant-numeric:tabular-nums; font-weight:600; font-size:.9rem; min-width:3.2em; text-align:right}
 #recentGroup[hidden]{display:none}
 
 .warn{
@@ -175,7 +178,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
 /* A stacked */
 .a .line{
-  font-size:calc(var(--s) * 132 * var(--u)); line-height:.92;
+  font-size:calc(var(--s) * 132 * var(--u) * var(--z,1)); line-height:.92;
   letter-spacing:-.026em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.45);
 }
@@ -184,7 +187,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 /* E stacked, smaller: same face as A, sized so two words sit on one line */
 .e .cap{top:calc(300 * var(--u)); width:calc(900 * var(--u))}
 .e .line{
-  font-size:calc(var(--s) * 104 * var(--u)); line-height:.94;
+  font-size:calc(var(--s) * 104 * var(--u) * var(--z,1)); line-height:.94;
   letter-spacing:-.026em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45);
 }
@@ -195,7 +198,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .f .cap{top:calc(300 * var(--u)); width:calc(800 * var(--u))}
 .f .line{
   font-family:var(--f-font); font-weight:900; font-style:italic;
-  font-size:calc(var(--f-s) * 132 * var(--u)); line-height:.92;
+  font-size:calc(var(--f-s) * 132 * var(--u) * var(--z,1)); line-height:.92;
   letter-spacing:-.026em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.45);
 }
@@ -209,7 +212,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 /* B highlight block */
 .b .cap{top:calc(310 * var(--u)); width:calc(800 * var(--u))}
 .b .line{
-  font-size:calc(var(--s) * 122 * var(--u)); line-height:1.2;
+  font-size:calc(var(--s) * 122 * var(--u) * var(--z,1)); line-height:1.2;
   letter-spacing:-.022em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(20 * var(--u)) rgba(0,0,0,.45);
 }
@@ -232,7 +235,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   opacity:.85; margin-bottom:calc(24 * var(--u));
 }
 .c .line{
-  font-size:calc(var(--s) * 108 * var(--u)); line-height:1.02;
+  font-size:calc(var(--s) * 108 * var(--u) * var(--z,1)); line-height:1.02;
   letter-spacing:-.02em; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45);
 }
@@ -248,7 +251,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 }
 .d .cap{top:calc(280 * var(--u)); width:calc(820 * var(--u))}
 .d .line{
-  font-size:calc(var(--s) * 140 * var(--u)); line-height:.90;
+  font-size:calc(var(--s) * 140 * var(--u) * var(--z,1)); line-height:.90;
   letter-spacing:-.032em; text-transform:uppercase; color:var(--cap-accent);
 }
 .d .hl{color:var(--cap-body)}
@@ -329,6 +332,16 @@ li{margin-bottom:7px}
       <button class="tog" id="italBtn" type="button" aria-pressed="true">Italic</button>
     </div>
     <p class="hint">Centre puts every line in the middle of the frame, for a headline with a second line underneath. Caps off renders the line exactly as you typed it. The brand book headline (F) is all caps, so leave Caps on for it. Chevron (C) stays sentence case either way.</p>
+  </div>
+
+  <div class="group span2">
+    <label class="mono" for="sizeRange">Text size</label>
+    <div class="sizer">
+      <input type="range" id="sizeRange" min="40" max="120" step="5" value="100">
+      <output id="sizeOut" for="sizeRange">100%</output>
+      <button class="tog" id="sizeReset" type="button">Reset</button>
+    </div>
+    <p class="hint">Slide down to fit a longer caption. 100% is each layout's own size. The pixel size on each card updates as you move it. For a thicker or thinner line, switch the headline font below.</p>
   </div>
 
   <div class="group span2">
@@ -640,6 +653,7 @@ li{margin-bottom:7px}
     blockFg: 'auto',
     caps:    true,
     align:   'left',
+    zoom:    1,       // multiplier on each layout's own type size
     kicker:  'Build phase'
   };
 
@@ -721,6 +735,7 @@ li{margin-bottom:7px}
     root.style.setProperty('--cap-style', state.italic ? 'italic' : 'normal');
     root.style.setProperty('--pad-r', String(blockPadR()));
     root.style.setProperty('--s', String(f.scale));
+    root.style.setProperty('--z', String(state.zoom));
     document.getElementById('fontNote').textContent = f.note;
 
     var sizes = { a:132, b:122, c:108, d:140, e:104, f:132 };
@@ -728,7 +743,7 @@ li{margin-bottom:7px}
       var cls = el.closest('.opt').classList;
       var letter = ['a','b','c','d','e','f'].filter(function(l){ return cls.contains(l); })[0];
       var face = letter === 'f' ? BRAND : f;
-      var px = Math.round(sizes[letter] * face.scale);
+      var px = Math.round(sizes[letter] * face.scale * state.zoom);
       el.textContent = face.label + ' ' + face.weight + ', ' + px + ' px, ' +
                        (letter === 'f' || state.italic ? 'italic, ' : '') +
                        (letter === 'c' ? 'sentence case' : (state.caps ? 'uppercase' : 'as typed'));
@@ -945,6 +960,21 @@ li{margin-bottom:7px}
     applyColours(); save();
   });
 
+  var sizeRange = document.getElementById('sizeRange');
+  var sizeOut = document.getElementById('sizeOut');
+  function syncSize(){
+    sizeRange.value = String(Math.round(state.zoom * 100));
+    sizeOut.textContent = Math.round(state.zoom * 100) + '%';
+  }
+  sizeRange.addEventListener('input', function(){
+    state.zoom = Number(sizeRange.value) / 100;
+    syncSize(); applyFont(); save();
+  });
+  document.getElementById('sizeReset').addEventListener('click', function(){
+    state.zoom = 1;
+    syncSize(); applyFont(); save();
+  });
+
   var safeBtn = document.getElementById('safeBtn');
   safeBtn.addEventListener('click', function(){
     var on = safeBtn.getAttribute('aria-pressed') !== 'true';
@@ -1067,7 +1097,7 @@ li{margin-bottom:7px}
     // Layout F is always the brand book face in italic, whatever the picker says.
     var f = spec.brand ? BRAND : fontByKey(state.font);
     var italic = spec.brand ? true : state.italic;
-    var size = Math.round(spec.size * f.scale);
+    var size = Math.round(spec.size * f.scale * state.zoom);
     // real italic goes through the font, faked italic goes through the matrix
     var realItalic = italic && !f.synth;
     var skew = (italic && f.synth) ? SKEW : 0;
@@ -1316,6 +1346,7 @@ li{margin-bottom:7px}
     if(data.blockFg) state.blockFg = data.blockFg;
     if(typeof data.caps === 'boolean') state.caps = data.caps;
     if(data.align === 'centre' || data.align === 'left') state.align = data.align;
+    if(typeof data.zoom === 'number' && data.zoom >= 0.4 && data.zoom <= 1.2) state.zoom = data.zoom;
     if(data.kicker) state.kicker = data.kicker;
     if(typeof data.headline === 'string' && data.headline) input.value = data.headline;
     if(Array.isArray(data.recent)) recent = data.recent;
@@ -1326,7 +1357,7 @@ li{margin-bottom:7px}
       localStorage.setItem(KEY, JSON.stringify({
         body: state.body, accent: state.accent, back: state.back,
         font: state.font, italic: state.italic, caps: state.caps, align: state.align,
-        blockFg: state.blockFg, kicker: state.kicker, headline: input.value, recent: recent
+        blockFg: state.blockFg, zoom: state.zoom, kicker: state.kicker, headline: input.value, recent: recent
       }));
     } catch(e){ /* storage off, the page still works */ }
   }
@@ -1367,6 +1398,7 @@ li{margin-bottom:7px}
   italBtn.setAttribute('aria-pressed', String(state.italic));
   capsBtn.setAttribute('aria-pressed', String(state.caps));
   centreBtn.setAttribute('aria-pressed', String(state.align === 'centre'));
+  syncSize();
   applyFont();
   applyColours();
   autoGrow();
